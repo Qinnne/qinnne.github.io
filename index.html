@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qinne Launcher - 专为现代/起亚车机打造的第三方桌面</title>
+  <meta name="description" content="Qinne Launcher 是专为现代、起亚原厂 Android 车机打造的第三方桌面，重点适配第七代伊兰特、第十代索纳塔、第三代起亚 K5。无 Root 按键映射、动态壁纸、Windows 11 风格桌面。">
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --text: #1a1d23;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --shadow: 0 4px 24px rgba(0,0,0,0.06);
+      --badge-bg: #eff6ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --surface: #1a1d23;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #60a5fa;
+        --accent-hover: #3b82f6;
+        --border: #2d3139;
+        --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        --badge-bg: #1e3a5f;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+    .logo span { color: var(--accent); }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 24px;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--text); }
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 50px 24px 30px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 24px;
+    }
+    .download-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 12px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.25);
+    }
+    .download-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .secondary-btn {
+      display: inline-block;
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      margin-left: 12px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .secondary-btn:hover {
+      background: var(--bg);
+      transform: translateY(-1px);
+    }
+    .version-info {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .gallery {
+      max-width: 1100px;
+      margin: 0 auto 50px;
+      padding: 0 24px;
+      overflow: hidden;
+    }
+    .gallery-track {
+      display: flex;
+      overflow-x: auto;
+      gap: 12px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .gallery-track::-webkit-scrollbar { display: none; }
+    .gallery-track img {
+      flex: 0 0 auto;
+      width: 480px;
+      height: auto;
+      border-radius: 12px;
+      scroll-snap-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 50px 24px;
+    }
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .single-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .single-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+    .single-card h3:first-child { margin-top: 0; }
+    .single-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .changelog {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .changelog ul {
+      list-style: none;
+      margin-top: 10px;
+    }
+    .changelog li {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .changelog li:last-child { border-bottom: none; }
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 92%;
+      max-height: 92%;
+      border-radius: 8px;
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 1.8rem; }
+      .nav { flex-direction: column; gap: 10px; }
+      nav a { margin-left: 14px; }
+      .gallery-track img { width: 300px; }
+      .single-card, .changelog { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <img src="images/icon.png" alt="Qinne">
+        Qinne <span>Launcher</span>
+      </div>
+      <nav>
+        <a href="#features">功能</a>
+        <a href="#changelog">更新日志</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">下载</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="badge">当前版本 2.11.01</div>
+    <h1>基于韩系车开发的桌面</h1>
+    <p class="subtitle">让原厂车机拥有更多可能</p>
+    <a class="download-btn" href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">下载最新版</a>
+    <a class="secondary-btn" href="https://1815706008.mshare.123pan.cn/123pan/bhszVv-jJQh3?notoken=1" target="_blank">其它资源</a>
+    <p class="version-info">Android 9· armeabi v7a· 无需特殊固件</p>
+  </section>
+
+  <div class="gallery">
+    <div class="gallery-track" id="gallery">
+      <img src="images/home.png" alt="主界面" data-full="images/home.png">
+      <img src="images/wallpaper.png" alt="壁纸服务" data-full="images/wallpaper.png">
+      <img src="images/spectrum.png" alt="频谱" data-full="images/spectrum.png">
+      <img src="images/apps.png" alt="预设应用" data-full="images/apps.png">
+      <img src="images/audio.png" alt="音频服务" data-full="images/audio.png">
+      <img src="images/keymap.png" alt="按键映射" data-full="images/keymap.png">
+    </div>
+  </div>
+
+  <section class="section" id="features">
+    <h2>核心功能</h2>
+    <div class="single-card">
+      <h3>按键映射</h3>
+      <p>*适配物理按键，让方向盘按键直接控制第三方播放器</p>
+      <h3>音频服务</h3>
+      <p>*针对目标车机音频环境提供适配方案，解决第三方软件音频问题</p>
+      <h3>壁纸服务</h3>
+      <p>*自定义桌面静态与动态壁纸，重启恢复，不依赖系统壁纸服务。</p>
+      <h3>Windows 11 风格</h3>
+      <p>*参考 Windows 视觉与交互理念，打造更现代、可自定义的车机桌面体验</p>
+    </div>
+  </section>
+
+  <section class="section" id="changelog">
+    <h2>更新日志</h2>
+    <div class="changelog">
+      <h3 style="font-size:1.05rem;margin-bottom:8px;">v2.11.01</h3>
+      <ul>
+        <li>深度调整交互逻辑和适配 Salt Ui 3.1</li>
+        <li>优化了整体性能</li>
+        <li>当前设备授权码在音频服务和按键映射内显示</li>
+        <li>优化了一些 bug</li>
+        <li>更换了内置静态壁纸</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <h2>常见问题</h2>
+    <div class="single-card">
+      <h3>需要 Root 或 ADB 吗？</h3>
+      <p>*不需要，Qinne Launcher 专注于在不 Root 原厂车机的前提下使用</p>
+      <h3>支持哪些车型？</h3>
+      <p>*主要适配韩系车及采用相同或兼容车机系统的车型</p>
+      <h3>如何安装？</h3>
+      <p>*从 Releases 页面下载最新安装包，按照教程进行安装，解锁教程：<a href="https://qinne.mysxl.cn/blog/9e5aefc5b87" target="_blank" style="color:var(--accent);">点击查看</a></p>
+      <h3>壁纸重启后会消失吗？</h3>
+      <p>*不会，动态壁纸服务完全独立于系统壁纸，不受限系统</p>
+    </div>
+  </section>
+
+  <footer>
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+      <span style="color:var(--muted);font-size:0.8rem;">相关推荐</span>
+      <a href="https://moriafly.com/" target="_blank" style="display:flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;">
+        <img src="images/salt.png" alt="Salt Player" style="width:20px;height:20px;border-radius:4px;">
+        <span>Salt Player</span>
+      </a>
+      <a href="https://bigjpg.com/zh" target="_blank" style="display:flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;">
+        <img src="images/bigbig.png" alt="bigbig" style="width:20px;height:20px;border-radius:4px;">
+        <span>bigbig</span>
+      </a>
+    </div>
+    <div style="width:60px;height:1px;background:var(--border);margin:0 auto 16px;"></div>
+    <p>Qinne Launcher · 下载：<a href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">GitHub Releases</a></p>
+    <p style="margin-top: 8px;">© 2026 Qinne 青樂</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <script>
+    // Auto-scroll gallery
+    const gallery = document.getElementById('gallery');
+    let autoScroll = setInterval(() => {
+      if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 10) {
+        gallery.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        gallery.scrollBy({ left: 492, behavior: 'smooth' });
+      }
+    }, 3500);
+
+    gallery.addEventListener('mouseenter', () => clearInterval(autoScroll));
+    gallery.addEventListener('mouseleave', () => {
+      autoScroll = setInterval(() => {
+        if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 10) {
+          gallery.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          gallery.scrollBy({ left: 492, behavior: 'smooth' });
+        }
+      }, 3500);
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('.gallery-track img').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.dataset.full;
+        lightbox.classList.add('active');
+      });
+    });
+    lightbox.addEventListener('click', () => lightbox.classList.remove('active'));
+  </script>
+</body>
+</html>
