@@ -159,8 +159,9 @@
     .gallery-track::-webkit-scrollbar { display: none; }
     .gallery-track img {
       flex: 0 0 auto;
-      width: 480px;
-      height: auto;
+      width: 640px;
+      height: 240px;
+      object-fit: cover;
       border-radius: 12px;
       scroll-snap-align: center;
       box-shadow: var(--shadow);
@@ -248,7 +249,7 @@
       h1 { font-size: 1.8rem; }
       .nav { flex-direction: column; gap: 10px; }
       nav a { margin-left: 14px; }
-      .gallery-track img { width: 300px; }
+      .gallery-track img { width: 360px; height: 135px; }
       .single-card, .changelog { padding: 20px; }
     }
   </style>
@@ -373,7 +374,7 @@
       if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 10) {
         gallery.scrollTo({ left: 0, behavior: 'smooth' });
       } else {
-        gallery.scrollBy({ left: 492, behavior: 'smooth' });
+        gallery.scrollBy({ left: 652, behavior: 'smooth' });
       }
     }, 3500);
 
@@ -383,7 +384,7 @@
         if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 10) {
           gallery.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
-          gallery.scrollBy({ left: 492, behavior: 'smooth' });
+          gallery.scrollBy({ left: 652, behavior: 'smooth' });
         }
       }, 3500);
     });
