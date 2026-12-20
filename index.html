@@ -142,32 +142,58 @@
       color: var(--muted);
       font-size: 0.8rem;
     }
+
+    /* Dual-row opposite scroll gallery */
     .gallery {
       max-width: 1100px;
       margin: 0 auto 50px;
       padding: 0 24px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gallery-row {
+      overflow: hidden;
+      width: 100%;
+      mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
     }
     .gallery-track {
       display: flex;
-      overflow-x: auto;
       gap: 12px;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      width: max-content;
+      will-change: transform;
     }
-    .gallery-track::-webkit-scrollbar { display: none; }
     .gallery-track img {
       flex: 0 0 auto;
-      width: 640px;
-      height: 240px;
+      width: 480px;
+      height: 180px;
       object-fit: cover;
       border-radius: 12px;
-      scroll-snap-align: center;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       cursor: pointer;
+      user-select: none;
     }
+    .gallery-row.left .gallery-track {
+      animation: scroll-left 40s linear infinite;
+    }
+    .gallery-row.right .gallery-track {
+      animation: scroll-right 40s linear infinite;
+    }
+    .gallery-row:hover .gallery-track {
+      animation-play-state: paused;
+    }
+    @keyframes scroll-left {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes scroll-right {
+      0%   { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
     .section {
       max-width: 1100px;
       margin: 0 auto;
@@ -199,26 +225,6 @@
       font-size: 0.88rem;
       margin-bottom: 4px;
     }
-    .changelog {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 32px;
-      box-shadow: var(--shadow);
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    .changelog ul {
-      list-style: none;
-      margin-top: 10px;
-    }
-    .changelog li {
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    .changelog li:last-child { border-bottom: none; }
     footer {
       text-align: center;
       padding: 32px 24px;
@@ -249,8 +255,10 @@
       h1 { font-size: 1.8rem; }
       .nav { flex-direction: column; gap: 10px; }
       nav a { margin-left: 14px; }
-      .gallery-track img { width: 360px; height: 135px; }
-      .single-card, .changelog { padding: 20px; }
+      .gallery-track img { width: 300px; height: 112px; }
+      .gallery-row.left .gallery-track,
+      .gallery-row.right .gallery-track { animation-duration: 28s; }
+      .single-card { padding: 20px; }
     }
   </style>
 </head>
@@ -279,17 +287,35 @@
   </section>
 
   <div class="gallery">
-    <div class="gallery-track" id="gallery">
-      <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
-      <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
-      <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
-      <img src="images/shot04.jpg" alt="界面预览4" data-full="images/shot04.jpg">
-      <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
-      <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
-      <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
-      <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
-      <img src="images/shot09.jpg" alt="界面预览9" data-full="images/shot09.jpg">
-      <img src="images/shot10.jpg" alt="界面预览10" data-full="images/shot10.jpg">
+    <!-- 上行：向左滚动（shot01-05，复制一份做无缝循环） -->
+    <div class="gallery-row left">
+      <div class="gallery-track">
+        <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
+        <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
+        <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
+        <img src="images/shot04.jpg" alt="界面预览4" data-full="images/shot04.jpg">
+        <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
+        <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
+        <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
+        <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
+        <img src="images/shot04.jpg" alt="界面预览4" data-full="images/shot04.jpg">
+        <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
+      </div>
+    </div>
+    <!-- 下行：向右滚动（shot06-10，复制一份做无缝循环） -->
+    <div class="gallery-row right">
+      <div class="gallery-track">
+        <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
+        <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
+        <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
+        <img src="images/shot09.jpg" alt="界面预览9" data-full="images/shot09.jpg">
+        <img src="images/shot10.jpg" alt="界面预览10" data-full="images/shot10.jpg">
+        <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
+        <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
+        <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
+        <img src="images/shot09.jpg" alt="界面预览9" data-full="images/shot09.jpg">
+        <img src="images/shot10.jpg" alt="界面预览10" data-full="images/shot10.jpg">
+      </div>
     </div>
   </div>
 
@@ -343,27 +369,6 @@
   </div>
 
   <script>
-    // Auto-scroll gallery
-    const gallery = document.getElementById('gallery');
-    let autoScroll = setInterval(() => {
-      if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 10) {
-        gallery.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        gallery.scrollBy({ left: 652, behavior: 'smooth' });
-      }
-    }, 3500);
-
-    gallery.addEventListener('mouseenter', () => clearInterval(autoScroll));
-    gallery.addEventListener('mouseleave', () => {
-      autoScroll = setInterval(() => {
-        if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 10) {
-          gallery.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          gallery.scrollBy({ left: 652, behavior: 'smooth' });
-        }
-      }, 3500);
-    });
-
     // Lightbox
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
