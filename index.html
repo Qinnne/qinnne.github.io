@@ -143,7 +143,6 @@
       font-size: 0.8rem;
     }
 
-    /* Dual-row discrete opposite scroll */
     .gallery {
       max-width: 1100px;
       margin: 0 auto 50px;
@@ -218,7 +217,6 @@
     }
     footer a { color: var(--accent); text-decoration: none; }
 
-    /* Lightbox */
     .lightbox {
       display: none;
       position: fixed;
@@ -300,7 +298,7 @@
 
   <div class="gallery">
     <div class="gallery-row" id="rowLeft">
-      <div class="gallery-track">
+      <div class="gallery-track" id="trackLeft">
         <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
         <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
         <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
@@ -314,7 +312,7 @@
       </div>
     </div>
     <div class="gallery-row" id="rowRight">
-      <div class="gallery-track">
+      <div class="gallery-track" id="trackRight">
         <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
         <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
         <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
@@ -380,38 +378,61 @@
   </div>
 
   <script>
-    const STEP = 492; // 480px image + 12px gap
     const rowLeft = document.getElementById('rowLeft');
     const rowRight = document.getElementById('rowRight');
+    const trackLeft = document.getElementById('trackLeft');
+    let timer = null;
+    let step = 492;
 
-    // Start right row near the middle so reverse scroll has room
-    rowRight.scrollLeft = STEP * 5;
-
-    function tickLeft() {
-      if (rowLeft.scrollLeft + rowLeft.clientWidth >= rowLeft.scrollWidth - 10) {
-        rowLeft.scrollTo({ left: 0, behavior: 'auto' });
-      } else {
-        rowLeft.scrollBy({ left: STEP, behavior: 'auto' });
-      }
-    }
-    function tickRight() {
-      if (rowRight.scrollLeft <= 10) {
-        rowRight.scrollTo({ left: STEP * 5, behavior: 'auto' });
-      } else {
-        rowRight.scrollBy({ left: -STEP, behavior: 'auto' });
+    function measureStep() {
+      const img = trackLeft.querySelector('img');
+      if (img && img.offsetWidth) {
+        step = img.offsetWidth + 12;
       }
     }
 
-    let timer = setInterval(() => { tickLeft(); tickRight(); }, 3500);
+    function tick() {
+      // 上排向左
+      if (rowLeft.scrollLeft + rowLeft.clientWidth >= rowLeft.scrollWidth - 4) {
+        rowLeft.scrollLeft = 0;
+      } else {
+        rowLeft.scrollBy({ left: step, behavior: 'smooth' });
+      }
+      // 下排向右
+      if (rowRight.scrollLeft <= 4) {
+        rowRight.scrollLeft = Math.max(0, rowRight.scrollWidth - rowRight.clientWidth);
+      } else {
+        rowRight.scrollBy({ left: -step, behavior: 'smooth' });
+      }
+    }
+
+    function start() {
+      stop();
+      timer = setInterval(tick, 3500);
+    }
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    function initScroll() {
+      measureStep();
+      // 下排从右侧开始，方便向右滚动
+      rowRight.scrollLeft = Math.max(0, rowRight.scrollWidth - rowRight.clientWidth);
+      start();
+    }
+
+    // 图片加载后再启动，避免宽度为 0
+    window.addEventListener('load', initScroll);
+    // 兜底：若 load 已触发
+    if (document.readyState === 'complete') initScroll();
 
     [rowLeft, rowRight].forEach(row => {
-      row.addEventListener('mouseenter', () => clearInterval(timer));
-      row.addEventListener('mouseleave', () => {
-        timer = setInterval(() => { tickLeft(); tickRight(); }, 3500);
-      });
+      row.addEventListener('mouseenter', stop);
+      row.addEventListener('mouseleave', start);
     });
 
-    // Lightbox: open / close / zoom
+    // Lightbox
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
