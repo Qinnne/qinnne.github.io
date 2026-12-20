@@ -213,7 +213,7 @@
     }
     footer {
       text-align: center;
-      padding: 32px 24px;
+      padding: 32px 24px 40px;
       color: var(--muted);
       font-size: 0.8rem;
       border-top: 1px solid var(--border);
@@ -221,12 +221,15 @@
     }
     footer a { color: var(--accent); text-decoration: none; }
     .footer-note {
-      max-width: 720px;
-      margin: 14px auto 0;
-      font-size: 0.72rem;
-      line-height: 1.55;
+      max-width: 480px;
+      margin: 22px auto 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      line-height: 1.75;
+      letter-spacing: 0.02em;
       color: var(--muted);
-      opacity: 0.85;
+      opacity: 0.72;
     }
 
     .lightbox {
@@ -281,6 +284,7 @@
       nav a { margin-left: 14px; }
       .gallery-track img { width: 300px; height: 112px; }
       .single-card { padding: 20px; }
+      .footer-note { max-width: 92%; font-size: 0.68rem; }
     }
   </style>
 </head>
@@ -382,7 +386,11 @@
     <div style="width:60px;height:1px;background:var(--border);margin:0 auto 16px;"></div>
     <p>Qinne Launcher · 下载：<a href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">GitHub Releases</a></p>
     <p style="margin-top: 8px;">© 2026 Qinne 青樂</p>
-    <p class="footer-note">本应用界面参考 Windows 11 设计风格（Windows 为 Microsoft 注册商标），交互与控件基于开源 Salt UI 3.1（Moriafly，Apache-2.0）。与 Microsoft、Moriafly 无官方关联。</p>
+    <p class="footer-note">
+      本应用界面参考 Windows 11 设计风格（Windows 为 Microsoft 注册商标），<br>
+      交互与控件基于开源 Salt UI 3.1（Moriafly，Apache-2.0）。<br>
+      与 Microsoft、Moriafly 无官方关联。
+    </p>
   </footer>
 
   <div class="lightbox" id="lightbox">
