@@ -143,6 +143,7 @@
       font-size: 0.8rem;
     }
 
+    /* 流水式连续平滑滚动 */
     .gallery {
       max-width: 1100px;
       margin: 0 auto 50px;
@@ -150,19 +151,17 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      overflow: hidden;
     }
     .gallery-row {
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: hidden;
       width: 100%;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
     }
-    .gallery-row::-webkit-scrollbar { display: none; }
     .gallery-track {
       display: flex;
       gap: 12px;
       width: max-content;
+      will-change: transform;
     }
     .gallery-track img {
       flex: 0 0 auto;
@@ -174,6 +173,23 @@
       border: 1px solid var(--border);
       cursor: pointer;
       user-select: none;
+    }
+    .gallery-row.left .gallery-track {
+      animation: flow-left 35s linear infinite;
+    }
+    .gallery-row.right .gallery-track {
+      animation: flow-right 35s linear infinite;
+    }
+    .gallery-row:hover .gallery-track {
+      animation-play-state: paused;
+    }
+    @keyframes flow-left {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes flow-right {
+      from { transform: translateX(-50%); }
+      to   { transform: translateX(0); }
     }
 
     .section {
@@ -268,6 +284,8 @@
       .nav { flex-direction: column; gap: 10px; }
       nav a { margin-left: 14px; }
       .gallery-track img { width: 300px; height: 112px; }
+      .gallery-row.left .gallery-track,
+      .gallery-row.right .gallery-track { animation-duration: 28s; }
       .single-card { padding: 20px; }
     }
   </style>
@@ -297,8 +315,8 @@
   </section>
 
   <div class="gallery">
-    <div class="gallery-row" id="rowLeft">
-      <div class="gallery-track" id="trackLeft">
+    <div class="gallery-row left">
+      <div class="gallery-track">
         <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
         <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
         <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
@@ -311,8 +329,8 @@
         <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
       </div>
     </div>
-    <div class="gallery-row" id="rowRight">
-      <div class="gallery-track" id="trackRight">
+    <div class="gallery-row right">
+      <div class="gallery-track">
         <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
         <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
         <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
@@ -378,61 +396,6 @@
   </div>
 
   <script>
-    const rowLeft = document.getElementById('rowLeft');
-    const rowRight = document.getElementById('rowRight');
-    const trackLeft = document.getElementById('trackLeft');
-    let timer = null;
-    let step = 492;
-
-    function measureStep() {
-      const img = trackLeft.querySelector('img');
-      if (img && img.offsetWidth) {
-        step = img.offsetWidth + 12;
-      }
-    }
-
-    function tick() {
-      // 上排向左
-      if (rowLeft.scrollLeft + rowLeft.clientWidth >= rowLeft.scrollWidth - 4) {
-        rowLeft.scrollLeft = 0;
-      } else {
-        rowLeft.scrollBy({ left: step, behavior: 'smooth' });
-      }
-      // 下排向右
-      if (rowRight.scrollLeft <= 4) {
-        rowRight.scrollLeft = Math.max(0, rowRight.scrollWidth - rowRight.clientWidth);
-      } else {
-        rowRight.scrollBy({ left: -step, behavior: 'smooth' });
-      }
-    }
-
-    function start() {
-      stop();
-      timer = setInterval(tick, 3500);
-    }
-    function stop() {
-      if (timer) clearInterval(timer);
-      timer = null;
-    }
-
-    function initScroll() {
-      measureStep();
-      // 下排从右侧开始，方便向右滚动
-      rowRight.scrollLeft = Math.max(0, rowRight.scrollWidth - rowRight.clientWidth);
-      start();
-    }
-
-    // 图片加载后再启动，避免宽度为 0
-    window.addEventListener('load', initScroll);
-    // 兜底：若 load 已触发
-    if (document.readyState === 'complete') initScroll();
-
-    [rowLeft, rowRight].forEach(row => {
-      row.addEventListener('mouseenter', stop);
-      row.addEventListener('mouseleave', start);
-    });
-
-    // Lightbox
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
