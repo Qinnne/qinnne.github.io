@@ -143,27 +143,27 @@
       font-size: 0.8rem;
     }
 
-    /* Dual-row opposite scroll gallery */
+    /* Dual-row discrete opposite scroll */
     .gallery {
       max-width: 1100px;
       margin: 0 auto 50px;
       padding: 0 24px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     .gallery-row {
-      overflow: hidden;
+      overflow-x: auto;
+      overflow-y: hidden;
       width: 100%;
-      mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-      -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .gallery-row::-webkit-scrollbar { display: none; }
     .gallery-track {
       display: flex;
       gap: 12px;
       width: max-content;
-      will-change: transform;
     }
     .gallery-track img {
       flex: 0 0 auto;
@@ -175,23 +175,6 @@
       border: 1px solid var(--border);
       cursor: pointer;
       user-select: none;
-    }
-    .gallery-row.left .gallery-track {
-      animation: scroll-left 40s linear infinite;
-    }
-    .gallery-row.right .gallery-track {
-      animation: scroll-right 40s linear infinite;
-    }
-    .gallery-row:hover .gallery-track {
-      animation-play-state: paused;
-    }
-    @keyframes scroll-left {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    @keyframes scroll-right {
-      0%   { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
     }
 
     .section {
@@ -234,30 +217,59 @@
       margin-top: 20px;
     }
     footer a { color: var(--accent); text-decoration: none; }
+
     /* Lightbox */
     .lightbox {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.85);
+      background: rgba(0,0,0,0.88);
       z-index: 1000;
       align-items: center;
       justify-content: center;
-      cursor: zoom-out;
+      overflow: auto;
     }
     .lightbox.active { display: flex; }
-    .lightbox img {
-      max-width: 92%;
-      max-height: 92%;
-      border-radius: 8px;
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 22px;
+      line-height: 40px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 1001;
+      transition: background 0.2s;
     }
+    .lightbox-close:hover { background: rgba(255,255,255,0.28); }
+    .lightbox img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 8px;
+      transition: transform 0.25s ease;
+      cursor: zoom-in;
+      transform-origin: center center;
+    }
+    .lightbox img.zoomed {
+      max-width: none;
+      max-height: none;
+      width: auto;
+      height: auto;
+      transform: scale(1.6);
+      cursor: zoom-out;
+    }
+
     @media (max-width: 640px) {
       h1 { font-size: 1.8rem; }
       .nav { flex-direction: column; gap: 10px; }
       nav a { margin-left: 14px; }
       .gallery-track img { width: 300px; height: 112px; }
-      .gallery-row.left .gallery-track,
-      .gallery-row.right .gallery-track { animation-duration: 28s; }
       .single-card { padding: 20px; }
     }
   </style>
@@ -287,8 +299,7 @@
   </section>
 
   <div class="gallery">
-    <!-- 上行：向左滚动（shot01-05，复制一份做无缝循环） -->
-    <div class="gallery-row left">
+    <div class="gallery-row" id="rowLeft">
       <div class="gallery-track">
         <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
         <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
@@ -302,8 +313,7 @@
         <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
       </div>
     </div>
-    <!-- 下行：向右滚动（shot06-10，复制一份做无缝循环） -->
-    <div class="gallery-row right">
+    <div class="gallery-row" id="rowRight">
       <div class="gallery-track">
         <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
         <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
@@ -365,20 +375,78 @@
   </footer>
 
   <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
     <img id="lightboxImg" src="" alt="">
   </div>
 
   <script>
-    // Lightbox
+    const STEP = 492; // 480px image + 12px gap
+    const rowLeft = document.getElementById('rowLeft');
+    const rowRight = document.getElementById('rowRight');
+
+    // Start right row near the middle so reverse scroll has room
+    rowRight.scrollLeft = STEP * 5;
+
+    function tickLeft() {
+      if (rowLeft.scrollLeft + rowLeft.clientWidth >= rowLeft.scrollWidth - 10) {
+        rowLeft.scrollTo({ left: 0, behavior: 'auto' });
+      } else {
+        rowLeft.scrollBy({ left: STEP, behavior: 'auto' });
+      }
+    }
+    function tickRight() {
+      if (rowRight.scrollLeft <= 10) {
+        rowRight.scrollTo({ left: STEP * 5, behavior: 'auto' });
+      } else {
+        rowRight.scrollBy({ left: -STEP, behavior: 'auto' });
+      }
+    }
+
+    let timer = setInterval(() => { tickLeft(); tickRight(); }, 3500);
+
+    [rowLeft, rowRight].forEach(row => {
+      row.addEventListener('mouseenter', () => clearInterval(timer));
+      row.addEventListener('mouseleave', () => {
+        timer = setInterval(() => { tickLeft(); tickRight(); }, 3500);
+      });
+    });
+
+    // Lightbox: open / close / zoom
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightboxImg.classList.remove('zoomed');
+      lightboxImg.src = '';
+    }
+
     document.querySelectorAll('.gallery-track img').forEach(img => {
       img.addEventListener('click', () => {
+        lightboxImg.classList.remove('zoomed');
         lightboxImg.src = img.dataset.full;
         lightbox.classList.add('active');
       });
     });
-    lightbox.addEventListener('click', () => lightbox.classList.remove('active'));
+
+    lightboxImg.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lightboxImg.classList.toggle('zoomed');
+    });
+
+    lightboxClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeLightbox();
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
   </script>
 </body>
 </html>
