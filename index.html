@@ -143,7 +143,6 @@
       font-size: 0.8rem;
     }
 
-    /* 流水式连续平滑滚动 */
     .gallery {
       max-width: 1100px;
       margin: 0 auto 50px;
@@ -151,17 +150,22 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      overflow: hidden;
     }
     .gallery-row {
-      overflow: hidden;
+      overflow-x: auto;
+      overflow-y: hidden;
       width: 100%;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      cursor: grab;
+      touch-action: pan-x;
     }
+    .gallery-row::-webkit-scrollbar { display: none; }
+    .gallery-row.dragging { cursor: grabbing; }
     .gallery-track {
       display: flex;
       gap: 12px;
       width: max-content;
-      will-change: transform;
     }
     .gallery-track img {
       flex: 0 0 auto;
@@ -173,23 +177,7 @@
       border: 1px solid var(--border);
       cursor: pointer;
       user-select: none;
-    }
-    .gallery-row.left .gallery-track {
-      animation: flow-left 35s linear infinite;
-    }
-    .gallery-row.right .gallery-track {
-      animation: flow-right 35s linear infinite;
-    }
-    .gallery-row:hover .gallery-track {
-      animation-play-state: paused;
-    }
-    @keyframes flow-left {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
-    }
-    @keyframes flow-right {
-      from { transform: translateX(-50%); }
-      to   { transform: translateX(0); }
+      -webkit-user-drag: none;
     }
 
     .section {
@@ -284,8 +272,6 @@
       .nav { flex-direction: column; gap: 10px; }
       nav a { margin-left: 14px; }
       .gallery-track img { width: 300px; height: 112px; }
-      .gallery-row.left .gallery-track,
-      .gallery-row.right .gallery-track { animation-duration: 28s; }
       .single-card { padding: 20px; }
     }
   </style>
@@ -315,7 +301,7 @@
   </section>
 
   <div class="gallery">
-    <div class="gallery-row left">
+    <div class="gallery-row" id="rowLeft" data-dir="1">
       <div class="gallery-track">
         <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
         <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
@@ -329,7 +315,7 @@
         <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
       </div>
     </div>
-    <div class="gallery-row right">
+    <div class="gallery-row" id="rowRight" data-dir="-1">
       <div class="gallery-track">
         <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
         <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
@@ -396,6 +382,96 @@
   </div>
 
   <script>
+    const SPEED = 0.6; // px per frame ≈ 36px/s at 60fps
+    const rows = [document.getElementById('rowLeft'), document.getElementById('rowRight')];
+    let paused = false;
+    let rafId = null;
+
+    function halfWidth(row) {
+      return row.scrollWidth / 2;
+    }
+
+    function loop() {
+      if (!paused) {
+        rows.forEach(row => {
+          const dir = Number(row.dataset.dir);
+          const half = halfWidth(row);
+          if (half <= 0) return;
+          row.scrollLeft += dir * SPEED;
+          if (dir > 0 && row.scrollLeft >= half) {
+            row.scrollLeft -= half;
+          } else if (dir < 0 && row.scrollLeft <= 0) {
+            row.scrollLeft += half;
+          }
+        });
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function init() {
+      const right = document.getElementById('rowRight');
+      // 下排从中段开始，方便向左回卷
+      right.scrollLeft = halfWidth(right) / 2 || 0;
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('load', init);
+    if (document.readyState === 'complete') init();
+
+    // 拖拽 / 触摸时暂停自动滚动，并支持手动滑动
+    rows.forEach(row => {
+      let isDown = false;
+      let startX = 0;
+      let startScroll = 0;
+      let moved = false;
+
+      row.addEventListener('pointerdown', (e) => {
+        // 只处理主键
+        if (e.button !== undefined && e.button !== 0) return;
+        isDown = true;
+        moved = false;
+        paused = true;
+        startX = e.clientX;
+        startScroll = row.scrollLeft;
+        row.classList.add('dragging');
+        row.setPointerCapture(e.pointerId);
+      });
+
+      row.addEventListener('pointermove', (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) moved = true;
+        row.scrollLeft = startScroll - dx;
+      });
+
+      function endDrag(e) {
+        if (!isDown) return;
+        isDown = false;
+        row.classList.remove('dragging');
+        try { row.releasePointerCapture(e.pointerId); } catch (_) {}
+        // 稍等再恢复自动滚，避免松手瞬间跳一下
+        setTimeout(() => { paused = false; }, 80);
+      }
+
+      row.addEventListener('pointerup', endDrag);
+      row.addEventListener('pointercancel', endDrag);
+
+      // 点击图片打开预览；若刚拖过则不打开
+      row.querySelectorAll('img').forEach(img => {
+        img.addEventListener('click', (e) => {
+          if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          lightboxImg.classList.remove('zoomed');
+          lightboxImg.src = img.dataset.full;
+          lightbox.classList.add('active');
+        });
+      });
+    });
+
+    // Lightbox
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
@@ -405,14 +481,6 @@
       lightboxImg.classList.remove('zoomed');
       lightboxImg.src = '';
     }
-
-    document.querySelectorAll('.gallery-track img').forEach(img => {
-      img.addEventListener('click', () => {
-        lightboxImg.classList.remove('zoomed');
-        lightboxImg.src = img.dataset.full;
-        lightbox.classList.add('active');
-      });
-    });
 
     lightboxImg.addEventListener('click', (e) => {
       e.stopPropagation();
