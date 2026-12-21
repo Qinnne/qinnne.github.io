@@ -54,19 +54,38 @@
       align-items: center;
     }
     .logo {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
     .logo img {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      flex-shrink: 0;
     }
-    .logo span { color: var(--accent); }
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.2;
+    }
+    .logo-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #c040b0 0%, #8060d0 48%, #40b0e0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo-tagline {
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+    }
     nav a {
       color: var(--muted);
       text-decoration: none;
@@ -96,13 +115,7 @@
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.15;
-      margin-bottom: 12px;
-    }
-    .subtitle {
-      font-size: 1rem;
-      color: var(--muted);
-      max-width: 580px;
-      margin: 0 auto 24px;
+      margin-bottom: 24px;
     }
     .download-btn {
       display: inline-block;
@@ -282,6 +295,8 @@
       h1 { font-size: 1.8rem; }
       .nav { flex-direction: column; gap: 10px; }
       nav a { margin-left: 14px; }
+      .logo-title { font-size: 1.15rem; }
+      .logo-tagline { font-size: 0.68rem; }
       .gallery-track img { width: 300px; height: 112px; }
       .single-card { padding: 20px; }
       .footer-note { max-width: 92%; font-size: 0.68rem; }
@@ -293,7 +308,10 @@
     <div class="nav">
       <div class="logo">
         <img src="images/icon.png" alt="Qinne">
-        Qinne <span>Launcher</span>
+        <div class="logo-text">
+          <div class="logo-title">Qinne Launcher</div>
+          <div class="logo-tagline">让原厂车机拥有更多可能</div>
+        </div>
       </div>
       <nav>
         <a href="#features">功能</a>
@@ -306,7 +324,6 @@
   <section class="hero">
     <div class="badge">最新版本以仓库为准</div>
     <h1>基于韩系车开发的桌面</h1>
-    <p class="subtitle">让原厂车机拥有更多可能</p>
     <a class="download-btn" href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">Git下载</a>
     <a class="secondary-btn" href="https://1815706008.share.123pan.cn/123pan/bhszVv-l2ld3" target="_blank">网盘下载</a>
     <p class="version-info">Android 9 · armeabi v7a · 网盘策略改动 · 通过网盘不再提供免费下载</p>
