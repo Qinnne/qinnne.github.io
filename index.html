@@ -62,34 +62,11 @@
       align-items: center;
       gap: 12px;
     }
+    /* 图标外形固定（mask），只循环渐变色 */
     .logo-icon {
-      position: relative;
       width: 40px;
       height: 40px;
       flex-shrink: 0;
-      border-radius: 12px;
-      overflow: hidden;
-      isolation: isolate;
-      transform: translateZ(0);
-      background: #1a1d23;
-    }
-    .logo-icon img {
-      position: relative;
-      z-index: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      /* 略放大裁掉原图自带的硬边圆角，避免八边形感 */
-      transform: scale(1.12);
-      filter: grayscale(1) contrast(1.08) brightness(1.05);
-    }
-    /* 图层固定不动，只移动渐变色（background-position） */
-    .logo-icon::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 1;
       border-radius: 12px;
       background-image: repeating-linear-gradient(
         135deg,
@@ -99,10 +76,15 @@
         #7a55d0 60px,
         #c040b0 80px
       );
-      background-size: auto;
       animation: icon-grad 3.2s linear infinite;
-      mix-blend-mode: color;
-      pointer-events: none;
+      -webkit-mask-image: url(images/icon.png);
+      mask-image: url(images/icon.png);
+      -webkit-mask-size: 112% 112%;
+      mask-size: 112% 112%;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
     }
     @keyframes icon-grad {
       0%   { background-position: 0 0; }
@@ -368,9 +350,7 @@
   <header>
     <div class="nav">
       <div class="logo">
-        <div class="logo-icon">
-          <img src="images/icon.png" alt="Qinne">
-        </div>
+        <div class="logo-icon" role="img" aria-label="Qinne"></div>
         <div class="logo-text">
           <div class="logo-title">Qinne Launcher</div>
           <div class="logo-tagline">让原厂车机拥有更多可能</div>
