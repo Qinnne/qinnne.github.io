@@ -74,6 +74,8 @@
       background: #1a1d23;
     }
     .logo-icon img {
+      position: relative;
+      z-index: 0;
       width: 100%;
       height: 100%;
       display: block;
@@ -82,15 +84,14 @@
       transform: scale(1.12);
       filter: grayscale(1) contrast(1.08) brightness(1.05);
     }
-    /* 周期渐变：首尾同色，位移刚好一个周期，实现无缝循环 */
+    /* 图层固定不动，只移动渐变色（background-position） */
     .logo-icon::after {
       content: '';
       position: absolute;
-      top: -100%;
-      left: -100%;
-      width: 300%;
-      height: 300%;
-      background: repeating-linear-gradient(
+      inset: 0;
+      z-index: 1;
+      border-radius: 12px;
+      background-image: repeating-linear-gradient(
         135deg,
         #c040b0 0px,
         #7a55d0 20px,
@@ -98,14 +99,14 @@
         #7a55d0 60px,
         #c040b0 80px
       );
+      background-size: auto;
       animation: icon-grad 3.2s linear infinite;
       mix-blend-mode: color;
       pointer-events: none;
-      will-change: transform;
     }
     @keyframes icon-grad {
-      0%   { transform: translate(0, 0); }
-      100% { transform: translate(-56.57px, -56.57px); }
+      0%   { background-position: 0 0; }
+      100% { background-position: 56.57px 56.57px; }
     }
     .logo-text {
       display: flex;
