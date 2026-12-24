@@ -69,7 +69,6 @@
       border-radius: 12px;
       overflow: hidden;
     }
-    /* 原图标完整保留（含十字透明），只做色相循环，图形不位移 */
     .logo-icon img {
       width: 100%;
       height: 100%;
@@ -364,7 +363,7 @@
     <h1>基于韩系车开发的桌面</h1>
     <a class="download-btn" href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">Git下载</a>
     <a class="secondary-btn" href="https://1815706008.share.123pan.cn/123pan/bhszVv-l2ld3" target="_blank">网盘下载</a>
-    <p class="version-info">Android 9 · armeabi v7a · 网盘策略改动 · 通过网盘不再提供免费下载</p>
+    <p class="version-info">Android 9 · armeabi v7a · 网盘策略 · 通过网盘不再提供免费下载</p>
   </section>
 
   <div class="gallery">
@@ -444,9 +443,9 @@
     <p>Qinne Launcher · 下载：<a href="https://github.com/Qinnne/QinneLauncher-Releases/releases/latest" target="_blank">GitHub Releases</a></p>
     <p style="margin-top: 8px;">© 2026 Qinne 青樂</p>
     <p class="footer-note">
-      应用参考 Windows 设计风格 (Windows 为 Microsoft 注册商标)<br>
+      参考 Windows® 设计 (Windows® 为 Microsoft® 注册商标)<br>
       交互与控件基于 Salt UI 3.1(Moriafly，Apache-2.0)<br>
-      与 Microsoft、Moriafly 无官方关联
+      与 Microsoft®、Moriafly 无官方关联
     </p>
   </footer>
 
@@ -492,7 +491,6 @@
     window.addEventListener('load', init);
     if (document.readyState === 'complete') init();
 
-    // 拖拽 / 触摸时暂停自动滚动，并支持手动滑动
     rows.forEach(row => {
       let isDown = false;
       let startX = 0;
@@ -500,7 +498,6 @@
       let moved = false;
 
       row.addEventListener('pointerdown', (e) => {
-        // 只处理主键
         if (e.button !== undefined && e.button !== 0) return;
         isDown = true;
         moved = false;
@@ -523,14 +520,12 @@
         isDown = false;
         row.classList.remove('dragging');
         try { row.releasePointerCapture(e.pointerId); } catch (_) {}
-        // 稍等再恢复自动滚，避免松手瞬间跳一下
         setTimeout(() => { paused = false; }, 80);
       }
 
       row.addEventListener('pointerup', endDrag);
       row.addEventListener('pointercancel', endDrag);
 
-      // 点击图片打开预览；若刚拖过则不打开
       row.querySelectorAll('img').forEach(img => {
         img.addEventListener('click', (e) => {
           if (moved) {
