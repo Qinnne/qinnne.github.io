@@ -201,7 +201,6 @@
       pointer-events: none;
       z-index: 2;
     }
-    /* 镂空：按最新 screen-frame.png 实测 */
     .screen-viewport {
       position: absolute;
       left: 20.51%;
@@ -213,6 +212,8 @@
       z-index: 1;
       touch-action: pan-y;
       cursor: grab;
+      /* 右下角圆角裁切，防止直角图超出屏幕 */
+      border-radius: 2px 2px 18px 2px;
     }
     .screen-viewport.dragging { cursor: grabbing; }
     .screen-track {
@@ -229,6 +230,25 @@
       display: block;
       pointer-events: none;
       background: #000;
+    }
+    .screen-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .screen-dots button {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+    }
+    .screen-dots button.active {
+      background: rgba(255, 255, 255, 0.92);
     }
 
     .section {
@@ -336,6 +356,7 @@
       .logo-tagline { font-size: 0.68rem; }
       .single-card { padding: 20px; }
       .footer-note { max-width: 92%; font-size: 0.7rem; }
+      .screen-viewport { border-radius: 2px 2px 12px 2px; }
     }
   </style>
 </head>
@@ -385,6 +406,7 @@
       </div>
       <img class="screen-frame" src="images/screen-frame.png" alt="">
     </div>
+    <div class="screen-dots" id="screenDots" aria-label="预览指示"></div>
   </div>
 
   <section class="section" id="features">
@@ -452,13 +474,33 @@
     const total = shots.length;
     const track = document.getElementById('screenTrack');
     const viewport = document.getElementById('screenViewport');
+    const dotsBox = document.getElementById('screenDots');
     let index = 0;
     let timer = null;
     const INTERVAL = 3500;
 
+    // 圆点指示器
+    const dots = [];
+    for (let i = 0; i < total; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', '第' + (i + 1) + '张');
+      btn.addEventListener('click', () => {
+        goTo(i);
+        startAuto();
+      });
+      dotsBox.appendChild(btn);
+      dots.push(btn);
+    }
+
+    function updateDots() {
+      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    }
+
     function goTo(i) {
       index = ((i % total) + total) % total;
       track.style.transform = 'translateX(' + (-index * 100) + '%)';
+      updateDots();
     }
 
     function next() { goTo(index + 1); }
@@ -472,6 +514,7 @@
       if (timer) { clearInterval(timer); timer = null; }
     }
 
+    goTo(0);
     startAuto();
 
     let startX = 0;
