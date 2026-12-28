@@ -181,7 +181,6 @@
       font-size: 0.8rem;
     }
 
-    /* 车机边框 + 屏内硬切换 */
     .screen-wrap {
       max-width: 960px;
       margin: 0 auto 50px;
@@ -202,13 +201,13 @@
       pointer-events: none;
       z-index: 2;
     }
-    /* 镂空区域：按 screen-frame.png 实测比例 */
+    /* 镂空：按最新 screen-frame.png 实测 */
     .screen-viewport {
       position: absolute;
-      left: 24.22%;
-      top: 27.63%;
-      width: 58.43%;
-      height: 43.15%;
+      left: 20.51%;
+      top: 22.85%;
+      width: 70.51%;
+      height: 51.33%;
       overflow: hidden;
       background: #000;
       z-index: 1;
@@ -225,7 +224,7 @@
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       object-position: center center;
       display: block;
       pointer-events: none;
