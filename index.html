@@ -212,8 +212,9 @@
       z-index: 1;
       touch-action: pan-y;
       cursor: grab;
-      /* 按边框实测：右下角大圆角，其余角微圆 */
-      border-radius: 4px 8px 4.7% / 4px 8px 11.4%;
+      /* 仅右下角圆角，其余直角；加大以完全盖住超出 */
+      border-radius: 0;
+      border-bottom-right-radius: 10% 22%;
     }
     .screen-viewport.dragging { cursor: grabbing; }
     .screen-track {
