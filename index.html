@@ -202,13 +202,13 @@
       pointer-events: none;
       z-index: 2;
     }
-    /* 镂空区域：按边框比例定位，图片在其下显示 */
+    /* 镂空区域：按 screen-frame.png 实测比例 */
     .screen-viewport {
       position: absolute;
-      left: 17.5%;
-      top: 14%;
-      width: 65%;
-      height: 72%;
+      left: 24.22%;
+      top: 27.63%;
+      width: 58.43%;
+      height: 43.15%;
       overflow: hidden;
       background: #000;
       z-index: 1;
@@ -219,16 +219,17 @@
     .screen-track {
       display: flex;
       height: 100%;
-      /* 无过渡 = 硬切换 */
       transition: none;
     }
     .screen-track img {
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center center;
       display: block;
       pointer-events: none;
+      background: #000;
     }
 
     .section {
@@ -336,12 +337,6 @@
       .logo-tagline { font-size: 0.68rem; }
       .single-card { padding: 20px; }
       .footer-note { max-width: 92%; font-size: 0.7rem; }
-      .screen-viewport {
-        left: 16%;
-        top: 13%;
-        width: 68%;
-        height: 74%;
-      }
     }
   </style>
 </head>
@@ -478,10 +473,8 @@
       if (timer) { clearInterval(timer); timer = null; }
     }
 
-    // 硬切换自动向左翻页
     startAuto();
 
-    // 手动滑动翻页
     let startX = 0;
     let dragging = false;
     let moved = false;
@@ -516,7 +509,6 @@
     viewport.addEventListener('pointerup', endDrag);
     viewport.addEventListener('pointercancel', endDrag);
 
-    // 点击预览（未滑动时）
     viewport.addEventListener('click', (e) => {
       if (moved) return;
       const src = shots[index];
