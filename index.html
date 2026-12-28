@@ -181,41 +181,78 @@
       font-size: 0.8rem;
     }
 
-    .gallery {
-      max-width: 1100px;
+    /* ===== 车机屏幕模拟边框 ===== */
+    .screen-wrap {
+      max-width: 920px;
       margin: 0 auto 50px;
       padding: 0 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
     }
-    .gallery-row {
-      overflow-x: auto;
-      overflow-y: hidden;
+    .car-screen {
+      position: relative;
       width: 100%;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-      cursor: grab;
-      touch-action: pan-x;
-    }
-    .gallery-row::-webkit-scrollbar { display: none; }
-    .gallery-row.dragging { cursor: grabbing; }
-    .gallery-track {
+      /* 外框整体比例贴近国产双联宽屏 */
+      aspect-ratio: 2.55 / 1;
+      background: linear-gradient(180deg, #1a1a1c 0%, #0c0c0e 100%);
+      border-radius: 18px 18px 14px 14px;
+      box-shadow:
+        0 0 0 2px #3a3a3e,
+        0 0 0 3px #1a1a1c,
+        0 12px 40px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      overflow: hidden;
       display: flex;
-      gap: 12px;
-      width: max-content;
+      align-items: stretch;
     }
-    .gallery-track img {
+    /* 左侧仪表区（实心，不滚动） */
+    .screen-cluster {
+      flex: 0 0 22%;
+      background: #0a0a0c;
+      border-right: 1px solid #2a2a2e;
+      position: relative;
+    }
+    .screen-cluster::after {
+      content: '';
+      position: absolute;
+      inset: 12% 14%;
+      border-radius: 50%;
+      border: 2px solid #2a2a30;
+      opacity: 0.5;
+    }
+    /* 右侧中控 8:3 视口 */
+    .screen-viewport {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      /* 保证可视区接近 8:3 */
+      min-width: 0;
+    }
+    .screen-track {
+      display: flex;
+      height: 100%;
+      width: max-content;
+      will-change: transform;
+    }
+    .screen-track img {
       flex: 0 0 auto;
-      width: 480px;
-      height: 180px;
+      height: 100%;
+      width: auto;
+      aspect-ratio: 8 / 3;
       object-fit: cover;
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+      display: block;
       cursor: pointer;
       user-select: none;
       -webkit-user-drag: none;
+    }
+    /* 细银边高光 */
+    .car-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(200,200,210,0.22);
+      z-index: 3;
     }
 
     .section {
@@ -323,9 +360,10 @@
       nav a { margin-left: 14px; }
       .logo-title { font-size: 1.15rem; }
       .logo-tagline { font-size: 0.68rem; }
-      .gallery-track img { width: 300px; height: 112px; }
       .single-card { padding: 20px; }
       .footer-note { max-width: 92%; font-size: 0.7rem; }
+      .car-screen { border-radius: 12px 12px 10px 10px; }
+      .screen-cluster { flex-basis: 18%; }
     }
   </style>
 </head>
@@ -357,33 +395,33 @@
     <p class="version-info">Android 9 · armeabi v7a · 网盘策略 · 通过网盘不再提供免费下载</p>
   </section>
 
-  <div class="gallery">
-    <div class="gallery-row" id="rowLeft" data-dir="1">
-      <div class="gallery-track">
-        <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
-        <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
-        <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
-        <img src="images/shot04.jpg" alt="界面预览4" data-full="images/shot04.jpg">
-        <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
-        <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
-        <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
-        <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
-        <img src="images/shot04.jpg" alt="界面预览4" data-full="images/shot04.jpg">
-        <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
-      </div>
-    </div>
-    <div class="gallery-row" id="rowRight" data-dir="-1">
-      <div class="gallery-track">
-        <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
-        <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
-        <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
-        <img src="images/shot09.jpg" alt="界面预览9" data-full="images/shot09.jpg">
-        <img src="images/shot10.jpg" alt="界面预览10" data-full="images/shot10.jpg">
-        <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
-        <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
-        <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
-        <img src="images/shot09.jpg" alt="界面预览9" data-full="images/shot09.jpg">
-        <img src="images/shot10.jpg" alt="界面预览10" data-full="images/shot10.jpg">
+  <div class="screen-wrap">
+    <div class="car-screen" id="carScreen">
+      <div class="screen-cluster" aria-hidden="true"></div>
+      <div class="screen-viewport" id="screenViewport">
+        <div class="screen-track" id="screenTrack">
+          <img src="images/shot01.jpg" alt="界面预览1" data-full="images/shot01.jpg">
+          <img src="images/shot02.jpg" alt="界面预览2" data-full="images/shot02.jpg">
+          <img src="images/shot03.jpg" alt="界面预览3" data-full="images/shot03.jpg">
+          <img src="images/shot04.jpg" alt="界面预览4" data-full="images/shot04.jpg">
+          <img src="images/shot05.jpg" alt="界面预览5" data-full="images/shot05.jpg">
+          <img src="images/shot06.jpg" alt="界面预览6" data-full="images/shot06.jpg">
+          <img src="images/shot07.jpg" alt="界面预览7" data-full="images/shot07.jpg">
+          <img src="images/shot08.jpg" alt="界面预览8" data-full="images/shot08.jpg">
+          <img src="images/shot09.jpg" alt="界面预览9" data-full="images/shot09.jpg">
+          <img src="images/shot10.jpg" alt="界面预览10" data-full="images/shot10.jpg">
+          <!-- 无缝循环副本 -->
+          <img src="images/shot01.jpg" alt="" data-full="images/shot01.jpg" aria-hidden="true">
+          <img src="images/shot02.jpg" alt="" data-full="images/shot02.jpg" aria-hidden="true">
+          <img src="images/shot03.jpg" alt="" data-full="images/shot03.jpg" aria-hidden="true">
+          <img src="images/shot04.jpg" alt="" data-full="images/shot04.jpg" aria-hidden="true">
+          <img src="images/shot05.jpg" alt="" data-full="images/shot05.jpg" aria-hidden="true">
+          <img src="images/shot06.jpg" alt="" data-full="images/shot06.jpg" aria-hidden="true">
+          <img src="images/shot07.jpg" alt="" data-full="images/shot07.jpg" aria-hidden="true">
+          <img src="images/shot08.jpg" alt="" data-full="images/shot08.jpg" aria-hidden="true">
+          <img src="images/shot09.jpg" alt="" data-full="images/shot09.jpg" aria-hidden="true">
+          <img src="images/shot10.jpg" alt="" data-full="images/shot10.jpg" aria-hidden="true">
+        </div>
       </div>
     </div>
   </div>
@@ -446,116 +484,72 @@
   </div>
 
   <script>
-    const SPEED = 0.6; // px per frame ≈ 36px/s at 60fps
-    const rows = [document.getElementById('rowLeft'), document.getElementById('rowRight')];
+    // 屏内向左连续滚动（无缝循环）
+    const track = document.getElementById('screenTrack');
+    const viewport = document.getElementById('screenViewport');
+    let offset = 0;
     let paused = false;
     let rafId = null;
+    const SPEED = 0.55; // px / frame
 
-    function halfWidth(row) {
-      return row.scrollWidth / 2;
+    function halfWidth() {
+      // 前 10 张的总宽度（后 10 张是副本）
+      return track.scrollWidth / 2;
     }
 
     function loop() {
       if (!paused) {
-        rows.forEach(row => {
-          const dir = Number(row.dataset.dir);
-          const half = halfWidth(row);
-          if (half <= 0) return;
-          row.scrollLeft += dir * SPEED;
-          if (dir > 0 && row.scrollLeft >= half) {
-            row.scrollLeft -= half;
-          } else if (dir < 0 && row.scrollLeft <= 0) {
-            row.scrollLeft += half;
-          }
-        });
+        offset += SPEED;
+        const half = halfWidth();
+        if (half > 0 && offset >= half) offset -= half;
+        track.style.transform = 'translateX(' + (-offset) + 'px)';
       }
       rafId = requestAnimationFrame(loop);
     }
 
-    function init() {
-      const right = document.getElementById('rowRight');
-      // 下排从中段开始，方便向左回卷
-      right.scrollLeft = halfWidth(right) / 2 || 0;
+    function start() {
       if (!rafId) rafId = requestAnimationFrame(loop);
     }
+    window.addEventListener('load', start);
+    if (document.readyState === 'complete') start();
 
-    window.addEventListener('load', init);
-    if (document.readyState === 'complete') init();
+    // 悬停 / 按住暂停
+    viewport.addEventListener('pointerenter', () => { paused = true; });
+    viewport.addEventListener('pointerleave', () => { paused = false; });
 
-    rows.forEach(row => {
-      let isDown = false;
-      let startX = 0;
-      let startScroll = 0;
-      let moved = false;
-
-      row.addEventListener('pointerdown', (e) => {
-        if (e.button !== undefined && e.button !== 0) return;
-        isDown = true;
-        moved = false;
-        paused = true;
-        startX = e.clientX;
-        startScroll = row.scrollLeft;
-        row.classList.add('dragging');
-        row.setPointerCapture(e.pointerId);
-      });
-
-      row.addEventListener('pointermove', (e) => {
-        if (!isDown) return;
-        const dx = e.clientX - startX;
-        if (Math.abs(dx) > 4) moved = true;
-        row.scrollLeft = startScroll - dx;
-      });
-
-      function endDrag(e) {
-        if (!isDown) return;
-        isDown = false;
-        row.classList.remove('dragging');
-        try { row.releasePointerCapture(e.pointerId); } catch (_) {}
-        setTimeout(() => { paused = false; }, 80);
-      }
-
-      row.addEventListener('pointerup', endDrag);
-      row.addEventListener('pointercancel', endDrag);
-
-      row.querySelectorAll('img').forEach(img => {
-        img.addEventListener('click', (e) => {
-          if (moved) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
-          lightboxImg.classList.remove('zoomed');
-          lightboxImg.src = img.dataset.full;
-          lightbox.classList.add('active');
-        });
-      });
-    });
-
-    // Lightbox
+    // 点击预览
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
+
+    track.querySelectorAll('img').forEach(img => {
+      img.addEventListener('click', () => {
+        const src = img.dataset.full || img.src;
+        lightboxImg.classList.remove('zoomed');
+        lightboxImg.src = src;
+        lightbox.classList.add('active');
+        paused = true;
+      });
+    });
 
     function closeLightbox() {
       lightbox.classList.remove('active');
       lightboxImg.classList.remove('zoomed');
       lightboxImg.src = '';
+      paused = false;
     }
 
     lightboxImg.addEventListener('click', (e) => {
       e.stopPropagation();
       lightboxImg.classList.toggle('zoomed');
     });
-
     lightboxClose.addEventListener('click', (e) => {
       e.stopPropagation();
       closeLightbox();
     });
-
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) closeLightbox();
     });
-
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeLightbox();
     });
