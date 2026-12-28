@@ -212,8 +212,8 @@
       z-index: 1;
       touch-action: pan-y;
       cursor: grab;
-      /* 右下角圆角裁切，防止直角图超出屏幕 */
-      border-radius: 2px 2px 18px 2px;
+      /* 按边框实测：右下角大圆角，其余角微圆 */
+      border-radius: 4px 8px 4.7% / 4px 8px 11.4%;
     }
     .screen-viewport.dragging { cursor: grabbing; }
     .screen-track {
@@ -356,7 +356,6 @@
       .logo-tagline { font-size: 0.68rem; }
       .single-card { padding: 20px; }
       .footer-note { max-width: 92%; font-size: 0.7rem; }
-      .screen-viewport { border-radius: 2px 2px 12px 2px; }
     }
   </style>
 </head>
@@ -479,7 +478,6 @@
     let timer = null;
     const INTERVAL = 3500;
 
-    // 圆点指示器
     const dots = [];
     for (let i = 0; i < total; i++) {
       const btn = document.createElement('button');
